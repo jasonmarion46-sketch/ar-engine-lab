@@ -1,0 +1,9 @@
+<!doctype html><html lang="lt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AR Engine Lab</title><style>body{font:16px system-ui;background:#111827;color:white;max-width:640px;margin:auto;padding:20px}button{padding:14px;font:inherit}video{width:100%;max-height:50vh}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>AR Engine Lab</h1><p>AR-001 — browser diagnostics. Camera data stays on device.</p><button id="start">Start camera</button> <button id="stop">Stop camera</button><video id="v" autoplay muted playsinline></video><pre id="log"></pre><script>
+const v=document.querySelector('#v'),log=document.querySelector('#log');let stream,busy=false;const report=s=>log.textContent+=s+'\n';
+report('Secure context: '+isSecureContext);report('Camera API: '+Boolean(navigator.mediaDevices?.getUserMedia));report(navigator.userAgent);
+for(const type of ['webgl','webgl2']){try{const gl=document.createElement('canvas').getContext(type);report(type+': '+Boolean(gl));gl?.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){report(type+': '+e.message)}}
+report('H.264: '+v.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;report('Camera stopped')}
+document.querySelector('#start').onclick=async()=>{if(busy||stream)return;busy=true;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();report('Camera PASS: '+v.videoWidth+' x '+v.videoHeight)}catch(e){stop();report('Camera FAIL: '+e.name+' '+e.message)}finally{busy=false}};
+document.querySelector('#stop').onclick=stop;window.addEventListener('pagehide',stop);
+</script></html>
